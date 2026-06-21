@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MeetMate - Team Outing Planner</title>
+<style>
+  :root{
+    --brand:#004aad;
+    --brand-dark:#003080;
+    --bg:#f4f7fb;
+    --card:#fff;
+    --accent:#eaf4ff;
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html,body{height:100%;margin:0;background:var(--bg);color:#0b1720}
+  .container{
+    max-width:920px;
+    margin:28px auto;
+    background:var(--card);
+    padding:28px;
+    border-radius:14px;
+    box-shadow:0 6px 20px rgba(6,24,44,.08);
+  }
+
+  h1{margin:0 0 6px;color:var(--brand);text-align:center;font-weight:600}
+  .tagline{margin:0 0 18px;text-align:center;color:#5b6b78}
+
+  form{display:grid;gap:18px}
+  fieldset{border:1px solid #e6eefb;padding:14px;border-radius:10px}
+  legend{padding:0 8px;font-weight:600;color:#173b6a}
+  .options{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+  label.option{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#f8fbff;padding:8px 12px;border-radius:8px;cursor:pointer;
+    border:1px solid transparent;
+  }
+  label.option input{margin:0}
+  label.option:focus-within, label.option:hover{outline:2px solid rgba(0,74,173,.12);border-color:rgba(0,74,173,.06)}
+
+  .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+  button.primary{
+    background:var(--brand);color:white;border:none;padding:12px 20px;border-radius:10px;cursor:pointer;font-weight:600;
+  }
+  button.primary:hover{background:var(--brand-dark)}
+  button.ghost{
+    background:transparent;border:1px solid #cfe3ff;padding:10px 16px;border-radius:10px;cursor:pointer;color:var(--brand);
+  }
+
+  .result{
+    display:none;margin-top:6px;padding:14px;background:var(--accent);border-radius:8px;
+  }
+  .result h3{margin:0 0 8px}
+  .summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tally{margin-top:12px;font-size:0.95rem;color:#15314a}
+
+  footer{text-align:center;margin-top:20px;color:#708090;font-size:0.9rem}
+
+  @media (max-width:640px){
+    .summary-grid{grid-template-columns:1fr}
+    .options{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>MeetMate</h1>
+    <p class="tagline">One Link. One Vote. One Perfect Plan.</p>
+
+    <form id="voteForm" aria-describedby="formHelp">
+      <p id="formHelp" style="display:none">Choose one option in each group and submit your vote.</p>
+
+      <fieldset aria-labelledby="dateLegend">
+        <legend id="dateLegend">📅 Select Preferred Date</legend>
+        <div class="options" role="radiogroup" aria-labelledby="dateLegend" data-name="date">
+          <label class="option"><input type="radio" name="date" value="05 July 2026" /> 05 July 2026</label>
+          <label class="option"><input type="radio" name="date" value="12 July 2026" /> 12 July 2026</label>
+          <label class="option"><input type="radio" name="date" value="19 July 2026" /> 19 July 2026</label>
+          <label class="option"><input type="radio" name="date" value="26 July 2026" /> 26 July 2026</label>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="timeLegend">
+        <legend id="timeLegend">⏰ Select Preferred Time</legend>
+        <div class="options" role="radiogroup" aria-labelledby="timeLegend" data-name="time">
+          <label class="option"><input type="radio" name="time" value="Lunch 1 PM" /> Lunch 1 PM</label>
+          <label class="option"><input type="radio" name="time" value="Tea 5 PM" /> Tea 5 PM</label>
+          <label class="option"><input type="radio" name="time" value="Dinner 7:30 PM" /> Dinner 7:30 PM</label>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="venueLegend">
+        <legend id="venueLegend">📍 Select Venue</legend>
+        <div class="options" role="radiogroup" aria-labelledby="venueLegend" data-name="venue">
+          <label class="option"><input type="radio" name="venue" value="Royal Cafe" /> Royal Cafe</label>
+          <label class="option"><input type="radio" name="venue" value="Barbeque Nation" /> Barbeque Nation</label>
+          <label class="option"><input type="radio" name="venue" value="The Urban Terrace" /> The Urban Terrace</label>
+          <label class="option"><input type="radio" name="venue" value="Outdoor Picnic" /> Outdoor Picnic</label>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="budgetLegend">
+        <legend id="budgetLegend">💰 Budget</legend>
+        <div class="options" role="radiogroup" aria-labelledby="budgetLegend" data-name="budget">
+          <label class="option"><input type="radio" name="budget" value="₹500" /> ₹500</label>
+          <label class="option"><input type="radio" name="budget" value="₹1000" /> ₹1000</label>
+          <label class="option"><input type="radio" name="budget" value="₹1500" /> ₹1500</label>
+        </div>
+      </fieldset>
+
+      <div class="controls">
+        <button class="primary" type="submit" id="submitBtn">Submit Vote</button>
+        <button class="ghost" type="button" id="resetBtn">Reset</button>
+      </div>
+    </form>
+
+    <div class="result" id="result" role="status" aria-live="polite" aria-atomic="true">
+      <h3>🎉 Vote Submitted Successfully</h3>
+      <div class="summary-grid">
+        <div><strong>Date:</strong> <span id="rDate"></span></div>
+        <div><strong>Time:</strong> <span id="rTime"></span></div>
+        <div><strong>Venue:</strong> <span id="rVenue"></span></div>
+        <div><strong>Budget:</strong> <span id="rBudget"></span></div>
+      </div>
+      <p class="tally" id="tallyInfo"></p>
+      <p>Thank you for participating.</p>
+    </div>
+
+    <footer>MeetMate © 2026</footer>
+  </div>
+
+<script>
+  // Small helper to get selected radio value (returns null when none)
+  function getValue(name){
+    const el = document.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : null;
+  }
+
+  // Validate that every radio group has a selection
+  function validateGroups(groups){
+    for(const name of groups){
+      if(!getValue(name)){
+        return name;
+      }
+    }
+    return null;
+  }
+
+  // Update the result UI and store vote in localStorage
+  function handleSubmit(event){
+    event.preventDefault();
+    const groups = ['date','time','venue','budget'];
+    const missing = validateGroups(groups);
+    if(missing){
+      // focus the first input in the missing group
+      const first = document.querySelector('input[name="'+missing+'"]');
+      first.focus();
+      alert('Please select an option for "' + missing + '".');
+      return;
+    }
+
+    const vote = {
+      date: getValue('date'),
+      time: getValue('time'),
+      venue: getValue('venue'),
+      budget: getValue('budget'),
+      ts: new Date().toISOString()
+    };
+
+    // Persist last vote
+    try{
+      localStorage.setItem('meetmate_last_vote', JSON.stringify(vote));
+    }catch(e){ /* ignore if storage not available */ }
+
+    // Update simple per-browser tally (note: not a replacement for a server)
+    try{
+      const key = 'meetmate_tally_v1';
+      const tally = JSON.parse(localStorage.getItem(key) || '{}');
+
+      // Use composite keys for tallying each selection option
+      for(const k of ['date','time','venue','budget']){
+        const composite = k + '|' + vote[k];
+        tally[composite] = (tally[composite] || 0) + 1;
+      }
+      localStorage.setItem(key, JSON.stringify(tally));
+      updateTallyUI(tally, vote);
+    }catch(e){
+      // ignore storage errors
+      updateTallyUI({}, vote);
+    }
+
+    // Show result to the user
+    document.getElementById('rDate').innerText = vote.date;
+    document.getElementById('rTime').innerText = vote.time;
+    document.getElementById('rVenue').innerText = vote.venue;
+    document.getElementById('rBudget').innerText = vote.budget;
+    document.getElementById('result').style.display = 'block';
+    // move focus to result for screen reader users
+    document.getElementById('result').focus?.();
+  }
+
+  // Build a small user-facing tally summary from stored tally object
+  function updateTallyUI(tally = {}, vote = null){
+    const display = [];
+    if(!tally || Object.keys(tally).length === 0){
+      document.getElementById('tallyInfo').innerText = vote ? 'Local tally: (only stored in your browser).' : '';
+      return;
+    }
+    // For each property in the current vote, show count for that option
+    if(vote){
+      for(const k of ['date','time','venue','budget']){
+        const composite = k + '|' + vote[k];
+        const cnt = tally[composite] || 0;
+        display.push(`${k.charAt(0).toUpperCase()+k.slice(1)} "${vote[k]}" — ${cnt} vote${cnt!==1?'s':''} (local)`);
+      }
+      document.getElementById('tallyInfo').innerText = display.join(' · ');
+    } else {
+      document.getElementById('tallyInfo').innerText = 'Local tally available in your browser.';
+    }
+  }
+
+  // Prefill UI from last saved vote (localStorage only)
+  function prefillFromStorage(){
+    try{
+      const raw = localStorage.getItem('meetmate_last_vote');
+      if(!raw) return;
+      const vote = JSON.parse(raw);
+      for(const k of ['date','time','venue','budget']){
+        const selector = 'input[name="'+k+'"][value="'+(vote[k]||'')+'"]';
+        const el = document.querySelector(selector);
+        if(el) el.checked = true;
+      }
+      // show last vote summary but do not increment tally (the tally increments on submit)
+      if(vote.date && vote.time && vote.venue && vote.budget){
+        document.getElementById('rDate').innerText = vote.date;
+        document.getElementById('rTime').innerText = vote.time;
+        document.getElementById('rVenue').innerText = vote.venue;
+        document.getElementById('rBudget').innerText = vote.budget;
+        document.getElementById('result').style.display = 'block';
+
+        const tally = JSON.parse(localStorage.getItem('meetmate_tally_v1') || '{}');
+        updateTallyUI(tally, vote);
+      }
+    }catch(e){}
+  }
+
+  // Reset selections and hide result (does not clear tally)
+  function handleReset(){
+    document.getElementById('voteForm').reset();
+    document.getElementById('result').style.display = 'none';
+    // optional: remove last vote from storage
+    try{ localStorage.removeItem('meetmate_last_vote'); }catch(e){}
+  }
+
+  // Wire events
+  document.getElementById('voteForm').addEventListener('submit', handleSubmit);
+  document.getElementById('resetBtn').addEventListener('click', handleReset);
+
+  // On load, prefill last vote and show tally if present
+  document.addEventListener('DOMContentLoaded', function(){
+    prefillFromStorage();
+  });
+</script>
+</body>
+</html>
